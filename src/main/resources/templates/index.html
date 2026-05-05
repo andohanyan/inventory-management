@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="hy" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 12px; transition: transform 0.2s; }
+        .icon-shape { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; }
+        .table-hover tbody tr:hover { background-color: #f8f9ff; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><i class="bi bi-box-seam me-2 text-primary"></i>Պահեստ MS</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+            <form class="d-flex mx-auto w-50" th:action="@{/}" method="get">
+                <div class="input-group">
+                    <input class="form-control bg-light border-0" type="search" name="keyword"
+                           th:value="${keyword}" placeholder="Փնտրել ապրանք կամ SKU..." aria-label="Search">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Գլխավոր</a>
+                </li>
+                <li class="nav-item ms-lg-3">
+                    <a class="btn btn-primary px-4 shadow-sm" href="/addProduct">
+                        <i class="bi bi-plus-circle me-2"></i>Ավելացնել
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <div class="row mb-4">
+
+        <div class="card shadow-sm border-0 mb-4 p-3 bg-white">
+            <form th:action="@{/}" method="get" class="row g-3 align-items-end">
+                <input type="hidden" name="keyword" th:value="${keyword}">
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Կատեգորիա</label>
+                    <select name="categoryId" class="form-select border-0 bg-light">
+                        <option value="">Բոլորը</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${cat.id == param.categoryId}"
+                                >
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Առավելագույն գին</label>
+                    <input type="number" name="maxPrice" class="form-control border-0 bg-light"
+                           placeholder="Օր. 5000" th:value="${param.maxPrice}" >
+                </div>
+
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Պահեստում</label>
+                    <select name="minQuantity" class="form-select border-0 bg-light">
+                        <option value="">Բոլորը</option>
+                        <option value="1" th:selected="${param.minQuantity == '1'}" >Միայն առկա</option>
+                        <option value="10"  th:selected="${param.minQuantity == '10'}">> 10 հատ</option>
+                    </select>
+                </div>
+
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-filter me-2"></i>Կիրառել
+                    </button>
+                    <a href="/" class="btn btn-outline-secondary w-100">
+                        Մաքրել
+                    </a>
+                </div>
+            </form>
+        </div>
+
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-white border-start border-primary border-5 shadow-sm p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-shape bg-primary bg-opacity-10 text-primary rounded-circle me-3">
+                        <i class="bi bi-cart-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1 uppercase small fw-bold">Տեսականի</h6>
+                        <h3 class="fw-bold mb-0" th:text="${#lists.size(products)}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-white border-start border-success border-5 shadow-sm p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-shape bg-success bg-opacity-10 text-success rounded-circle me-3">
+                        <i class="bi bi-currency-dollar fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1 uppercase small fw-bold">Ընդհանուր Արժեք</h6>
+                        <h3 class="fw-bold mb-0" th:text="${totalValue + ' ֏'}">0 ֏</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-white border-start border-danger border-5 shadow-sm p-3 h-100">
+                <div class="d-flex align-items-center">
+                    <div class="icon-shape bg-danger bg-opacity-10 text-danger rounded-circle me-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-1 uppercase small fw-bold">Պակասորդ (< 5 հատ)</h6>
+                        <h3 class="fw-bold mb-0" th:text="${lowStockCount}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2"></i>Ապրանքների ցուցակ</h5>
+                <span th:if="${keyword != null}" class="text-muted small">
+                    Որոնման արդյունքները: "<span th:text="${keyword}"></span>"
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>Անվանում</th>
+                        <th>Կատեգորիա</th>
+                        <th>SKU</th>
+                        <th>Գին</th>
+                        <th>Քանակ</th>
+                        <th class="text-center pe-4">Գործողություն</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="product : ${products}">
+                        <td class="ps-4" th:text="${product.id}">1</td>
+                        <td><strong th:text="${product.name}" class="text-dark">Product</strong></td>
+                        <td>
+            <span class="text-muted small"
+                  th:text="${product.category != null ? product.category.name : 'Չկա'}">
+            </span>
+                        </td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25" th:text="${product.sku}">SKU</span></td>
+                        <td><span class="fw-bold text-success" th:text="${product.price + ' ֏'}"></span></td>
+                        <td>
+                            <span class="badge rounded-pill px-3 py-2"
+                                  th:classappend="${product.quantity < 5} ? 'bg-danger' : 'bg-success'"
+                                  th:text="${product.quantity + ' հատ'}">
+                            </span>
+                        </td>
+                        <td class="text-center pe-4">
+                            <div class="btn-group">
+                                <a th:href="@{/editProduct/{id}(id=${product.id})}" class="btn btn-sm btn-light border">
+                                    <i class="bi bi-pencil-square text-primary"></i>
+                                </a>
+                                <a th:href="@{/deleteProduct/{id}(id=${product.id})}"
+                                   class="btn btn-sm btn-outline-danger shadow-none"
+                                   onclick="return confirm('Վստա՞հ եք:')">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(products)}">
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-search fs-1 text-muted"></i>
+                            <p class="mt-2 text-muted">Ապրանք չի գտնվել:</p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
